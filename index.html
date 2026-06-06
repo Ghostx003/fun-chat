@@ -28,6 +28,7 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
 .header-actions{display:flex;gap:8px;align-items:center}
 .add-btn{width:38px;height:38px;border-radius:50%;background:var(--yellow);color:#000;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300}
 .icon-btn{width:36px;height:36px;border-radius:50%;background:var(--surface2);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:16px;border:1px solid var(--border)}
+.icon-btn.danger {color: var(--red); border-color: var(--red); background: rgba(239, 68, 68, 0.1);}
 
 /* CONTACTS LIST */
 .contacts-list{flex:1;overflow-y:auto;padding:6px 0}
@@ -38,6 +39,7 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
 .contact-item.pinned{border-left:3px solid var(--yellow)}
 .pin-icon{position:absolute;top:8px;right:16px;font-size:11px;color:var(--yellow);opacity:0.7}
 .contact-avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;flex-shrink:0;position:relative}
+.contact-avatar img {width:100%;height:100%;border-radius:50%;object-fit:cover;}
 .contact-avatar-online{position:absolute;bottom:2px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--green);border:2px solid var(--bg)}
 .contact-info{flex:1;min-width:0}
 .contact-name-row{display:flex;align-items:center;gap:6px;margin-bottom:3px}
@@ -91,19 +93,24 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
 
 /* CHAT SCREEN */
 .chat-header{padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.chat-header-normal{display:flex;align-items:center;flex:1;gap:12px;min-width:0;}
+.chat-header-selection{display:none;align-items:center;flex:1;justify-content:space-between;padding-left:8px;}
 .chat-back{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--yellow);font-size:22px;flex-shrink:0}
 .chat-header-info{flex:1;min-width:0}
 .chat-header-name{font-size:16px;font-weight:600}
 .chat-header-status{font-size:12px;color:var(--text2)}
-.chat-header-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex-shrink:0}
+.chat-header-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex-shrink:0;cursor:pointer;}
+.chat-header-avatar img {width:100%;height:100%;border-radius:50%;object-fit:cover;}
 .chat-messages{flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
 .chat-messages::-webkit-scrollbar{width:3px}
 .chat-messages::-webkit-scrollbar-thumb{background:var(--border)}
 
 /* MESSAGES */
-.msg-row{display:flex;align-items:flex-end;gap:6px;margin-bottom:2px}
+.msg-row{display:flex;align-items:flex-end;gap:6px;margin-bottom:2px;padding:2px 4px;border-radius:10px;transition:background 0.2s;cursor:pointer;}
+.msg-row.selected{background:rgba(255,255,255,0.12);}
 .msg-row.right{flex-direction:row-reverse}
 .msg-avatar-tiny{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;margin-bottom:2px}
+.msg-avatar-tiny img {width:100%;height:100%;border-radius:50%;object-fit:cover;}
 .msg-bubble{max-width:72%;padding:10px 14px;border-radius:var(--radius);font-size:15px;line-height:1.5;word-break:break-word;position:relative}
 .msg-row.left .msg-bubble{background:var(--blue);color:#fff;border-bottom-left-radius:4px}
 .msg-row.right .msg-bubble{background:var(--yellow);color:#000;border-bottom-right-radius:4px}
@@ -125,7 +132,7 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
 .msg-input{flex:1;font-size:15px;line-height:1.5;max-height:100px;resize:none;background:none;color:var(--text);overflow-y:auto}
 .msg-input::placeholder{color:var(--text3)}
 .attach-btn{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:18px;flex-shrink:0;background:var(--surface3);cursor:pointer}
-.send-btn{width:42px;height:42px;border-radius:50%;background:var(--yellow);color:#000;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;transition:transform .1s}
+.send-btn{width:50px;height:50px;border-radius:50%;background:var(--yellow);color:#000;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;transition:transform .1s}
 .send-btn.them{background:var(--blue);color:#fff}
 .send-btn:active{transform:scale(.9)}
 .file-input{display:none}
@@ -143,7 +150,6 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
 .io-btn{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;cursor:pointer;transition:background .15s;width:100%;text-align:left}
 .io-btn:hover{background:var(--surface3)}
 .io-btn-icon{font-size:22px;width:32px;text-align:center}
-.io-btn-info{}
 .io-btn-title{font-size:15px;font-weight:500;margin-bottom:2px}
 .io-btn-desc{font-size:12px;color:var(--text2)}
 .io-warning{font-size:12px;color:var(--text3);margin-top:14px;line-height:1.6;padding:10px 12px;background:var(--surface2);border-radius:10px;border-left:3px solid var(--yellow)}
@@ -168,7 +174,6 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
 </head>
 <body>
 
-<!-- CONTACTS SCREEN -->
 <div id="screen-contacts" class="screen active">
   <div class="contacts-header">
     <div>
@@ -183,14 +188,19 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   <div class="contacts-list" id="contacts-list"></div>
 </div>
 
-<!-- CHAT SCREEN -->
 <div id="screen-chat" class="screen">
   <div class="chat-header">
     <button class="chat-back" onclick="goBack()">&#8592;</button>
-    <div class="chat-header-avatar" id="chat-header-avatar"></div>
-    <div class="chat-header-info">
-      <div class="chat-header-name" id="chat-header-name"></div>
-      <div class="chat-header-status">online</div>
+    <div class="chat-header-normal" id="chat-header-normal">
+        <div class="chat-header-avatar" id="chat-header-avatar" onclick="document.getElementById('avatar-upload').click()" title="Change Profile Picture"></div>
+        <div class="chat-header-info">
+          <div class="chat-header-name" id="chat-header-name"></div>
+          <div class="chat-header-status">online</div>
+        </div>
+    </div>
+    <div class="chat-header-selection" id="chat-header-selection">
+        <div id="selection-count" style="font-size:16px; font-weight:600; color:var(--text);">1 selected</div>
+        <button class="icon-btn danger" onclick="deleteSelectedMessages()" title="Delete Selected">🗑️</button>
     </div>
   </div>
   <div class="chat-messages" id="chat-messages"></div>
@@ -202,13 +212,13 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
         <textarea class="msg-input" id="msg-input" placeholder="Message..." rows="1"
           onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
       </div>
-      <button class="send-btn" id="send-btn" onclick="sendMessage()">&#9658;</button>
+      <button class="send-btn" id="send-btn" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault()" onclick="sendMessage()">&#9658;</button>
     </div>
     <input type="file" id="file-input" class="file-input" accept="image/*,video/*" onchange="handleFileAttach(event)" multiple>
+    <input type="file" id="avatar-upload" class="file-input" accept="image/*" onchange="handleAvatarUpload(event)">
   </div>
 </div>
 
-<!-- CONTEXT MENU -->
 <div class="ctx-menu" id="ctx-menu">
   <div class="ctx-item" id="ctx-pin" onclick="ctxPin()">
     <span class="ctx-icon">📌</span><span id="ctx-pin-label">Pin chat</span>
@@ -225,7 +235,6 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
-<!-- ADD CONTACT MODAL -->
 <div class="modal-overlay" id="modal-add" onclick="closeAddIfOutside(event)">
   <div class="modal-sheet">
     <h2 id="modal-add-title">New Contact</h2>
@@ -248,7 +257,6 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
-<!-- CONFIRM DELETE MODAL -->
 <div class="modal-overlay" id="modal-confirm" onclick="closeConfirmIfOutside(event)">
   <div class="confirm-modal">
     <h3>Delete chat?</h3>
@@ -260,7 +268,6 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
-<!-- LABEL MODAL -->
 <div class="modal-overlay" id="modal-label" onclick="closeLabelIfOutside(event)">
   <div class="rename-modal">
     <h3>Add label</h3>
@@ -274,7 +281,6 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
-<!-- IO PANEL -->
 <div class="modal-overlay" id="modal-io" onclick="closeIOIfOutside(event)">
   <div class="io-panel">
     <h2>Import &amp; Export</h2>
@@ -301,14 +307,12 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
-<!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
   <button class="lightbox-close">&#10005;</button>
   <img id="lightbox-img" src="" alt="" style="display:none">
   <video id="lightbox-vid" controls playsinline style="display:none"></video>
 </div>
 
-<!-- TOAST -->
 <div class="toast" id="toast"></div>
 
 <script>
@@ -380,6 +384,8 @@ let currentSender='me';
 let selectedColorIdx=0;
 let editingContactId=null;
 let ctxTargetId=null;
+let selectedMsgIds = new Set();
+let msgPressTimer = null;
 
 /* =========================================================
    Helpers
@@ -402,6 +408,11 @@ function showToast(msg,dur=2200){
   t._timer=setTimeout(()=>t.classList.remove('show'),dur);
 }
 
+function getContactAvatarHtml(c) {
+    if(c.avatar) return `<img src="${c.avatar}">`;
+    return getInitials(c.name);
+}
+
 /* =========================================================
    Context menu
    ========================================================= */
@@ -414,7 +425,6 @@ function showCtxMenu(e,id){
   if(!c)return;
   document.getElementById('ctx-pin-label').textContent=c.pinned?'Unpin chat':'Pin chat';
   let x=e.clientX,y=e.clientY;
-  // touch fallback
   if(e.touches){x=e.touches[0].clientX;y=e.touches[0].clientY}
   ctxMenu.style.left=Math.min(x,window.innerWidth-220)+'px';
   ctxMenu.style.top=Math.min(y,window.innerHeight-220)+'px';
@@ -423,11 +433,8 @@ function showCtxMenu(e,id){
 document.addEventListener('click',()=>ctxMenu.classList.remove('open'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')ctxMenu.classList.remove('open')});
 
-// long-press for mobile
 let pressTimer=null;
-function startLongPress(e,id){
-  pressTimer=setTimeout(()=>showCtxMenu(e,id),500);
-}
+function startLongPress(e,id){ pressTimer=setTimeout(()=>showCtxMenu(e,id),500); }
 function cancelLongPress(){clearTimeout(pressTimer)}
 
 function ctxPin(){
@@ -569,7 +576,7 @@ function renderContacts(){
         ontouchmove="cancelLongPress()">
       ${c.pinned?'<div class="pin-icon">📌</div>':''}
       <div class="contact-avatar" style="background:${c.color.bg};color:${c.color.text}">
-        ${getInitials(c.name)}
+        ${getContactAvatarHtml(c)}
         <div class="contact-avatar-online"></div>
       </div>
       <div class="contact-info">
@@ -591,23 +598,49 @@ function renderContacts(){
    ========================================================= */
 function openChatById(id){openChat(contacts.find(x=>x.id===id))}
 
+function updateChatHeaderUI() {
+    const av=document.getElementById('chat-header-avatar');
+    if(currentContact.avatar) {
+        av.innerHTML = `<img src="${currentContact.avatar}">`;
+        av.style.background = 'transparent';
+    } else {
+        av.innerHTML = getInitials(currentContact.name);
+        av.style.background = currentContact.color.bg;
+        av.style.color = currentContact.color.text;
+    }
+    document.getElementById('chat-header-name').textContent=currentContact.name+(currentContact.label?` · ${currentContact.label}`:'');
+}
+
 function openChat(contact){
   if(!contact)return;
   currentContact=contact;currentSender='me';
   document.getElementById('screen-contacts').classList.remove('active');
   document.getElementById('screen-chat').classList.add('active');
-  const av=document.getElementById('chat-header-avatar');
-  av.textContent=getInitials(contact.name);
-  av.style.background=contact.color.bg;
-  av.style.color=contact.color.text;
-  document.getElementById('chat-header-name').textContent=contact.name+(contact.label?` · ${contact.label}`:'');
+  selectedMsgIds.clear(); updateSelectionUI();
+  updateChatHeaderUI();
   renderSenderTabs();renderMessages();scrollBottom();
 }
 
 function goBack(){
   document.getElementById('screen-chat').classList.remove('active');
   document.getElementById('screen-contacts').classList.add('active');
+  selectedMsgIds.clear(); updateSelectionUI();
   sortContacts();renderContacts();currentContact=null;
+}
+
+async function handleAvatarUpload(e){
+  const file = e.target.files[0];
+  if(!file || !currentContact) return;
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+      currentContact.avatar = ev.target.result;
+      await saveContact_db(currentContact);
+      updateChatHeaderUI(); 
+      renderMessages(); 
+      showToast('✅ Profile picture updated');
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
 }
 
 /* =========================================================
@@ -623,8 +656,110 @@ function renderSenderTabs(){
 function setSender(s){currentSender=s;renderSenderTabs();document.getElementById('msg-input').focus()}
 
 /* =========================================================
+   Message Selection & Deletion
+   ========================================================= */
+function startMsgPress(e, id) { msgPressTimer = setTimeout(() => toggleSelectMsg(e, id), 400); }
+function cancelMsgPress() { clearTimeout(msgPressTimer); }
+
+function toggleSelectMsg(e, id) {
+  e.preventDefault();
+  if(selectedMsgIds.has(id)) {
+      selectedMsgIds.delete(id);
+      document.getElementById(`msg-${id}`).classList.remove('selected');
+  } else {
+      selectedMsgIds.add(id);
+      document.getElementById(`msg-${id}`).classList.add('selected');
+  }
+  updateSelectionUI();
+}
+
+// Click handling to make selection easier once in select mode
+document.getElementById('chat-messages').addEventListener('click', function(e){
+  if(selectedMsgIds.size > 0) {
+      const row = e.target.closest('.msg-row');
+      if(row) {
+          e.preventDefault();
+          const id = parseFloat(row.id.replace('msg-', ''));
+          toggleSelectMsg(e, id);
+      }
+  }
+});
+
+function updateSelectionUI() {
+  const normalHeader = document.getElementById('chat-header-normal');
+  const selHeader = document.getElementById('chat-header-selection');
+  const selCount = document.getElementById('selection-count');
+
+  if(selectedMsgIds.size > 0) {
+      normalHeader.style.display = 'none';
+      selHeader.style.display = 'flex';
+      selCount.textContent = `${selectedMsgIds.size} selected`;
+  } else {
+      normalHeader.style.display = 'flex';
+      selHeader.style.display = 'none';
+  }
+}
+
+async function deleteSelectedMessages() {
+  if(!currentContact || selectedMsgIds.size === 0) return;
+  currentContact.messages = currentContact.messages.filter(m => !selectedMsgIds.has(m.id));
+  await saveContact_db(currentContact);
+  selectedMsgIds.clear();
+  updateSelectionUI();
+  renderMessages(); 
+  showToast('🗑️ Messages deleted');
+}
+
+/* =========================================================
    Messages
    ========================================================= */
+function createMessageHtml(msg) {
+  const isMe = msg.sender === 'me';
+  const side = isMe ? 'right' : 'left';
+  const initials = isMe ? getInitials(currentContact.myName) : getInitials(currentContact.name);
+  const avatarBg = isMe ? 'var(--yellow)' : currentContact.color.bg;
+  const avatarColor = isMe ? '#000' : currentContact.color.text;
+  
+  let avatarContent = initials;
+  if(!isMe && currentContact.avatar) {
+      avatarContent = `<img src="${currentContact.avatar}">`;
+  }
+
+  let content = '';
+  if(msg.type==='image'){
+    content=`<img src="${msg.src}" alt="photo" loading="lazy" onclick="if(selectedMsgIds.size===0) openLightbox('image',this.src)">`;
+  } else if(msg.type==='video'){
+    content=`<video src="${msg.src}" controls playsinline preload="metadata"></video>`;
+  } else {
+    content=escHtml(msg.text).replace(/\n/g,'<br>');
+  }
+  
+  const isSelected = selectedMsgIds.has(msg.id) ? 'selected' : '';
+
+  return `<div class="msg-row ${side} ${isSelected}" id="msg-${msg.id}"
+              oncontextmenu="toggleSelectMsg(event, ${msg.id})"
+              ontouchstart="startMsgPress(event, ${msg.id})"
+              ontouchend="cancelMsgPress()"
+              ontouchmove="cancelMsgPress()">
+    <div class="msg-avatar-tiny" style="background:${avatarBg};color:${avatarColor}">${avatarContent}</div>
+    <div class="msg-bubble">${content}<span class="msg-time">${formatTime(msg.time)}</span></div>
+  </div>`;
+}
+
+function appendMessage(msg) {
+  const container = document.getElementById('chat-messages');
+  if (currentContact.messages.length === 1) {
+      container.innerHTML = ''; 
+  }
+  const msgs = currentContact.messages;
+  const ds = formatDate(msg.time);
+  const prevMsg = msgs.length > 1 ? msgs[msgs.length - 2] : null;
+  if (!prevMsg || formatDate(prevMsg.time) !== ds) {
+      container.insertAdjacentHTML('beforeend', `<div class="msg-date-divider">${ds}</div>`);
+  }
+  container.insertAdjacentHTML('beforeend', createMessageHtml(msg));
+}
+
 function renderMessages(){
   const container=document.getElementById('chat-messages');
   const msgs=currentContact.messages;
@@ -636,23 +771,7 @@ function renderMessages(){
   msgs.forEach(msg=>{
     const ds=formatDate(msg.time);
     if(ds!==lastDate){html+=`<div class="msg-date-divider">${ds}</div>`;lastDate=ds;}
-    const isMe=msg.sender==='me';
-    const side=isMe?'right':'left';
-    const initials=isMe?getInitials(currentContact.myName):getInitials(currentContact.name);
-    const avatarBg=isMe?'var(--yellow)':currentContact.color.bg;
-    const avatarColor=isMe?'#000':currentContact.color.text;
-    let content='';
-    if(msg.type==='image'){
-      content=`<img src="${msg.src}" alt="photo" loading="lazy" onclick="openLightbox('image',this.src)">`;
-    }else if(msg.type==='video'){
-      content=`<video src="${msg.src}" controls playsinline preload="metadata"></video>`;
-    }else{
-      content=escHtml(msg.text).replace(/\n/g,'<br>');
-    }
-    html+=`<div class="msg-row ${side}">
-      <div class="msg-avatar-tiny" style="background:${avatarBg};color:${avatarColor}">${initials}</div>
-      <div class="msg-bubble">${content}<span class="msg-time">${formatTime(msg.time)}</span></div>
-    </div>`;
+    html+=createMessageHtml(msg);
   });
   container.innerHTML=html;
 }
@@ -667,7 +786,9 @@ async function sendMessage(){
   currentContact.messages.push(msg);
   await saveContact_db(currentContact);
   input.value='';input.style.height='auto';
-  renderMessages();scrollBottom();
+  appendMessage(msg);
+  scrollBottom();
+  input.focus(); // Keep keyboard open
 }
 
 function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}}
@@ -685,7 +806,8 @@ async function handleFileAttach(e){
         const msg={id:Date.now()+Math.random(),src:ev.target.result,sender:currentSender,time:Date.now(),type};
         currentContact.messages.push(msg);
         await saveContact_db(currentContact);
-        renderMessages();scrollBottom();
+        appendMessage(msg);
+        scrollBottom();
         res();
       };
       reader.readAsDataURL(file);
@@ -749,7 +871,6 @@ async function importData(e){
       for(const ic of imported){
         const existing=contacts.find(x=>x.id===ic.id);
         if(existing){
-          // merge messages
           const existIds=new Set(existing.messages.map(m=>m.id));
           const newMsgs=ic.messages.filter(m=>!existIds.has(m.id));
           existing.messages.push(...newMsgs);
@@ -780,7 +901,6 @@ async function init(){
   await openDB();
   contacts=await dbGetAll();
   if(!contacts.length){
-    // seed sample
     const sample={
       id:Date.now()-1,name:'Sam',myName:'Devi',
       color:COLORS[1],pinned:false,label:'Fun Chat',

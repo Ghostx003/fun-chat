@@ -111,7 +111,7 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
 .msg-row.right{flex-direction:row-reverse}
 .msg-avatar-tiny{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;margin-bottom:2px}
 .msg-avatar-tiny img {width:100%;height:100%;border-radius:50%;object-fit:cover;}
-.msg-bubble{max-width:72%;padding:10px 14px;border-radius:var(--radius);font-size:15px;line-height:1.5;word-break:break-word;position:relative}
+.msg-bubble{-webkit-user-select:none;user-select:none;max-width:72%;padding:10px 14px;border-radius:var(--radius);font-size:15px;line-height:1.5;word-break:break-word;position:relative}
 .msg-row.left .msg-bubble{background:var(--blue);color:#fff;border-bottom-left-radius:4px}
 .msg-row.right .msg-bubble{background:var(--yellow);color:#000;border-bottom-right-radius:4px}
 .msg-bubble img{max-width:100%;border-radius:10px;display:block;cursor:pointer}
@@ -174,7 +174,6 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
 </head>
 <body>
 
-<!-- CONTACTS SCREEN -->
 <div id="screen-contacts" class="screen active">
   <div class="contacts-header">
     <div>
@@ -189,7 +188,6 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   <div class="contacts-list" id="contacts-list"></div>
 </div>
 
-<!-- CHAT SCREEN -->
 <div id="screen-chat" class="screen">
   <div class="chat-header">
     <button class="chat-back" onclick="goBack()">&#8592;</button>
@@ -214,7 +212,6 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
         <textarea class="msg-input" id="msg-input" placeholder="Message..." rows="1"
           onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
       </div>
-      <!-- Fixed Android Send Button logic using pointerdown -->
       <button class="send-btn" id="send-btn" onpointerdown="handleSendBtn(event)">&#9658;</button>
     </div>
     <input type="file" id="file-input" class="file-input" accept="image/*,video/*" onchange="handleFileAttach(event)" multiple>
@@ -222,7 +219,6 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
-<!-- CONTEXT MENU -->
 <div class="ctx-menu" id="ctx-menu">
   <div class="ctx-item" id="ctx-pin" onclick="ctxPin()">
     <span class="ctx-icon">📌</span><span id="ctx-pin-label">Pin chat</span>
@@ -239,7 +235,6 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
-<!-- ADD CONTACT MODAL -->
 <div class="modal-overlay" id="modal-add" onclick="closeAddIfOutside(event)">
   <div class="modal-sheet">
     <h2 id="modal-add-title">New Contact</h2>
@@ -262,7 +257,6 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
-<!-- CONFIRM DELETE MODAL -->
 <div class="modal-overlay" id="modal-confirm" onclick="closeConfirmIfOutside(event)">
   <div class="confirm-modal">
     <h3>Delete chat?</h3>
@@ -274,7 +268,6 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
-<!-- LABEL MODAL -->
 <div class="modal-overlay" id="modal-label" onclick="closeLabelIfOutside(event)">
   <div class="rename-modal">
     <h3>Add label</h3>
@@ -288,7 +281,6 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
-<!-- IO PANEL -->
 <div class="modal-overlay" id="modal-io" onclick="closeIOIfOutside(event)">
   <div class="io-panel">
     <h2>Import &amp; Export</h2>
@@ -315,14 +307,12 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
-<!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
   <button class="lightbox-close">&#10005;</button>
   <img id="lightbox-img" src="" alt="" style="display:none">
   <video id="lightbox-vid" controls playsinline style="display:none"></video>
 </div>
 
-<!-- TOAST -->
 <div class="toast" id="toast"></div>
 
 <script>
@@ -395,7 +385,6 @@ let selectedColorIdx=0;
 let editingContactId=null;
 let ctxTargetId=null;
 let selectedMsgIds = new Set();
-let msgPressTimer = null;
 
 /* =========================================================
    Helpers
@@ -424,7 +413,7 @@ function getContactAvatarHtml(c) {
 }
 
 /* =========================================================
-   Context menu
+   Context menu (Contacts list)
    ========================================================= */
 const ctxMenu=document.getElementById('ctx-menu');
 
@@ -443,9 +432,9 @@ function showCtxMenu(e,id){
 document.addEventListener('click',()=>ctxMenu.classList.remove('open'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')ctxMenu.classList.remove('open')});
 
-let pressTimer=null;
-function startLongPress(e,id){ pressTimer=setTimeout(()=>showCtxMenu(e,id),500); }
-function cancelLongPress(){clearTimeout(pressTimer)}
+let listPressTimer=null;
+function startLongPress(e,id){ listPressTimer=setTimeout(()=>showCtxMenu(e,id),500); }
+function cancelLongPress(){clearTimeout(listPressTimer)}
 
 function ctxPin(){
   ctxMenu.classList.remove('open');
@@ -666,34 +655,20 @@ function renderSenderTabs(){
 function setSender(s){currentSender=s;renderSenderTabs();document.getElementById('msg-input').focus()}
 
 /* =========================================================
-   Message Selection & Deletion
+   Message Selection Logic (The Fix)
    ========================================================= */
-function startMsgPress(e, id) { msgPressTimer = setTimeout(() => toggleSelectMsg(e, id), 400); }
-function cancelMsgPress() { clearTimeout(msgPressTimer); }
-
-function toggleSelectMsg(e, id) {
-  e.preventDefault();
+function toggleSelectMsg(id) {
+  const el = document.getElementById(`msg-${id}`);
+  if (!el) return;
   if(selectedMsgIds.has(id)) {
       selectedMsgIds.delete(id);
-      document.getElementById(`msg-${id}`).classList.remove('selected');
+      el.classList.remove('selected');
   } else {
       selectedMsgIds.add(id);
-      document.getElementById(`msg-${id}`).classList.add('selected');
+      el.classList.add('selected');
   }
   updateSelectionUI();
 }
-
-// Click handling to make selection easier once in select mode
-document.getElementById('chat-messages').addEventListener('click', function(e){
-  if(selectedMsgIds.size > 0) {
-      const row = e.target.closest('.msg-row');
-      if(row) {
-          e.preventDefault();
-          const id = parseFloat(row.id.replace('msg-', ''));
-          toggleSelectMsg(e, id);
-      }
-  }
-});
 
 function updateSelectionUI() {
   const normalHeader = document.getElementById('chat-header-normal');
@@ -720,8 +695,73 @@ async function deleteSelectedMessages() {
   showToast('🗑️ Messages deleted');
 }
 
+/* --- Core Event Delegation for Chat Messages --- */
+const chatContainer = document.getElementById('chat-messages');
+let msgPressTimer = null;
+let didLongPress = false;
+
+// 1. Context Menu (Native Long Press)
+chatContainer.addEventListener('contextmenu', function(e) {
+  const row = e.target.closest('.msg-row');
+  if(row) {
+    e.preventDefault(); 
+    const id = parseFloat(row.id.replace('msg-', ''));
+    if (!didLongPress) {
+      if(navigator.vibrate) navigator.vibrate(50);
+      toggleSelectMsg(id);
+      didLongPress = true; 
+    }
+  }
+});
+
+// 2. Custom Touch Timer (Fallback for tricky mobile browsers)
+chatContainer.addEventListener('touchstart', function(e) {
+  didLongPress = false;
+  const row = e.target.closest('.msg-row');
+  if(!row) return;
+  const id = parseFloat(row.id.replace('msg-', ''));
+
+  msgPressTimer = setTimeout(() => {
+    didLongPress = true;
+    if(navigator.vibrate) navigator.vibrate(50);
+    toggleSelectMsg(id);
+  }, 450);
+}, {passive: true});
+
+chatContainer.addEventListener('touchend', () => clearTimeout(msgPressTimer));
+chatContainer.addEventListener('touchmove', () => clearTimeout(msgPressTimer));
+chatContainer.addEventListener('touchcancel', () => clearTimeout(msgPressTimer));
+
+// 3. Click Interception (Handles Taps and Lightbox)
+chatContainer.addEventListener('click', function(e) {
+  const row = e.target.closest('.msg-row');
+  if(!row) return;
+
+  // Block the tap if a long press just triggered
+  if(didLongPress) {
+    e.preventDefault();
+    e.stopPropagation();
+    didLongPress = false; 
+    return;
+  }
+
+  // If we are in Selection Mode, ANY tap toggles the message
+  if(selectedMsgIds.size > 0) {
+    e.preventDefault();
+    e.stopPropagation();
+    const id = parseFloat(row.id.replace('msg-', ''));
+    toggleSelectMsg(id);
+    return;
+  }
+
+  // If we are NOT in Selection Mode, let images open the lightbox
+  if (e.target.tagName === 'IMG' && e.target.closest('.msg-bubble')) {
+    openLightbox('image', e.target.src);
+  }
+}, true); // The 'true' makes this intercept clicks before the children elements
+
 /* =========================================================
-   Messages
+   Messages Rendering
    ========================================================= */
 function createMessageHtml(msg) {
   const isMe = msg.sender === 'me';
@@ -736,8 +776,9 @@ function createMessageHtml(msg) {
   }
 
   let content = '';
+  // Removed inline onclick events—handled centrally now!
   if(msg.type==='image'){
-    content=`<img src="${msg.src}" alt="photo" loading="lazy" onclick="if(selectedMsgIds.size===0) openLightbox('image',this.src)">`;
+    content=`<img src="${msg.src}" alt="photo" loading="lazy">`;
   } else if(msg.type==='video'){
     content=`<video src="${msg.src}" controls playsinline preload="metadata"></video>`;
   } else {
@@ -746,11 +787,8 @@ function createMessageHtml(msg) {
   
   const isSelected = selectedMsgIds.has(msg.id) ? 'selected' : '';
 
-  return `<div class="msg-row ${side} ${isSelected}" id="msg-${msg.id}"
-              oncontextmenu="toggleSelectMsg(event, ${msg.id})"
-              ontouchstart="startMsgPress(event, ${msg.id})"
-              ontouchend="cancelMsgPress()"
-              ontouchmove="cancelMsgPress()">
+  // Removed messy inline touch/context events here!
+  return `<div class="msg-row ${side} ${isSelected}" id="msg-${msg.id}">
     <div class="msg-avatar-tiny" style="background:${avatarBg};color:${avatarColor}">${avatarContent}</div>
     <div class="msg-bubble">${content}<span class="msg-time">${formatTime(msg.time)}</span></div>
   </div>`;
@@ -788,12 +826,11 @@ function renderMessages(){
 
 function scrollBottom(){const c=document.getElementById('chat-messages');c.scrollTop=c.scrollHeight}
 
-// Fixed Android send button handler
 let lastSendTime = 0;
 function handleSendBtn(e) {
-  e.preventDefault(); // crucial to prevent the keyboard from closing on mobile
+  e.preventDefault(); 
   const now = Date.now();
-  if (now - lastSendTime < 200) return; // prevent double firing
+  if (now - lastSendTime < 200) return; 
   lastSendTime = now;
   sendMessage();
 }
@@ -810,17 +847,14 @@ function sendMessage(){
   const text=input.value.trim();
   if(!text||!currentContact)return;
   
-  // Create message object
   const msg={id:Date.now(),text: text, sender:currentSender,time:Date.now(),type:'text'};
   currentContact.messages.push(msg);
   
-  // 1. UPDATE UI INSTANTLY (Solves the delay/lag problem)
   input.value='';
   input.style.height='auto';
   appendMessage(msg);
   scrollBottom();
   
-  // 2. SAVE TO DATABASE IN BACKGROUND (No longer blocking the UI)
   setTimeout(() => {
       saveContact_db(currentContact).catch(err => console.error("DB Save failed:", err));
   }, 0);
@@ -841,11 +875,9 @@ async function handleFileAttach(e){
         const msg={id:Date.now()+Math.random(),src:ev.target.result,sender:currentSender,time:Date.now(),type};
         currentContact.messages.push(msg);
         
-        // Update UI Instantly
         appendMessage(msg);
         scrollBottom();
         
-        // Save in background
         setTimeout(() => {
           saveContact_db(currentContact).then(res).catch(err => console.error(err));
         }, 0);

@@ -174,6 +174,7 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
 </head>
 <body>
 
+<!-- CONTACTS SCREEN -->
 <div id="screen-contacts" class="screen active">
   <div class="contacts-header">
     <div>
@@ -188,6 +189,7 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   <div class="contacts-list" id="contacts-list"></div>
 </div>
 
+<!-- CHAT SCREEN -->
 <div id="screen-chat" class="screen">
   <div class="chat-header">
     <button class="chat-back" onclick="goBack()">&#8592;</button>
@@ -212,13 +214,15 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
         <textarea class="msg-input" id="msg-input" placeholder="Message..." rows="1"
           onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
       </div>
-      <button class="send-btn" id="send-btn" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault()" onclick="sendMessage()">&#9658;</button>
+      <!-- Fixed Android Send Button logic using pointerdown -->
+      <button class="send-btn" id="send-btn" onpointerdown="handleSendBtn(event)">&#9658;</button>
     </div>
     <input type="file" id="file-input" class="file-input" accept="image/*,video/*" onchange="handleFileAttach(event)" multiple>
     <input type="file" id="avatar-upload" class="file-input" accept="image/*" onchange="handleAvatarUpload(event)">
   </div>
 </div>
 
+<!-- CONTEXT MENU -->
 <div class="ctx-menu" id="ctx-menu">
   <div class="ctx-item" id="ctx-pin" onclick="ctxPin()">
     <span class="ctx-icon">📌</span><span id="ctx-pin-label">Pin chat</span>
@@ -235,6 +239,7 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
+<!-- ADD CONTACT MODAL -->
 <div class="modal-overlay" id="modal-add" onclick="closeAddIfOutside(event)">
   <div class="modal-sheet">
     <h2 id="modal-add-title">New Contact</h2>
@@ -257,6 +262,7 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
+<!-- CONFIRM DELETE MODAL -->
 <div class="modal-overlay" id="modal-confirm" onclick="closeConfirmIfOutside(event)">
   <div class="confirm-modal">
     <h3>Delete chat?</h3>
@@ -268,6 +274,7 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
+<!-- LABEL MODAL -->
 <div class="modal-overlay" id="modal-label" onclick="closeLabelIfOutside(event)">
   <div class="rename-modal">
     <h3>Add label</h3>
@@ -281,6 +288,7 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
+<!-- IO PANEL -->
 <div class="modal-overlay" id="modal-io" onclick="closeIOIfOutside(event)">
   <div class="io-panel">
     <h2>Import &amp; Export</h2>
@@ -307,12 +315,14 @@ input,textarea{font-family:var(--font);color:var(--text);background:none;border:
   </div>
 </div>
 
+<!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
   <button class="lightbox-close">&#10005;</button>
   <img id="lightbox-img" src="" alt="" style="display:none">
   <video id="lightbox-vid" controls playsinline style="display:none"></video>
 </div>
 
+<!-- TOAST -->
 <div class="toast" id="toast"></div>
 
 <script>
@@ -778,37 +788,67 @@ function renderMessages(){
 
 function scrollBottom(){const c=document.getElementById('chat-messages');c.scrollTop=c.scrollHeight}
 
-async function sendMessage(){
+// Fixed Android send button handler
+let lastSendTime = 0;
+function handleSendBtn(e) {
+  e.preventDefault(); // crucial to prevent the keyboard from closing on mobile
+  const now = Date.now();
+  if (now - lastSendTime < 200) return; // prevent double firing
+  lastSendTime = now;
+  sendMessage();
+}
+
+function handleKey(e){
+  if(e.key==='Enter' && !e.shiftKey){
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function sendMessage(){
   const input=document.getElementById('msg-input');
   const text=input.value.trim();
   if(!text||!currentContact)return;
-  const msg={id:Date.now(),text,sender:currentSender,time:Date.now(),type:'text'};
+  
+  // Create message object
+  const msg={id:Date.now(),text: text, sender:currentSender,time:Date.now(),type:'text'};
   currentContact.messages.push(msg);
-  await saveContact_db(currentContact);
-  input.value='';input.style.height='auto';
+  
+  // 1. UPDATE UI INSTANTLY (Solves the delay/lag problem)
+  input.value='';
+  input.style.height='auto';
   appendMessage(msg);
   scrollBottom();
-  input.focus(); // Keep keyboard open
+  
+  // 2. SAVE TO DATABASE IN BACKGROUND (No longer blocking the UI)
+  setTimeout(() => {
+      saveContact_db(currentContact).catch(err => console.error("DB Save failed:", err));
+  }, 0);
 }
 
-function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}}
 function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px'}
 
 async function handleFileAttach(e){
   const files=[...e.target.files];
   if(!files.length||!currentContact)return;
   showToast('⏳ Loading media...');
+  
   for(const file of files){
     await new Promise(res=>{
       const reader=new FileReader();
       const type=file.type.startsWith('video')?'video':'image';
-      reader.onload=async ev=>{
+      reader.onload= ev=>{
         const msg={id:Date.now()+Math.random(),src:ev.target.result,sender:currentSender,time:Date.now(),type};
         currentContact.messages.push(msg);
-        await saveContact_db(currentContact);
+        
+        // Update UI Instantly
         appendMessage(msg);
         scrollBottom();
-        res();
+        
+        // Save in background
+        setTimeout(() => {
+          saveContact_db(currentContact).then(res).catch(err => console.error(err));
+        }, 0);
       };
       reader.readAsDataURL(file);
     });
